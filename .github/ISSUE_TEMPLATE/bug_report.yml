@@ -1,0 +1,42 @@
+name: Bug report
+description: Something in Brokercut doesn't work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Please don't attach real rate confirmations, screenshots with real rates, or backup files.** Redact names, numbers and amounts first.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a load
+        2. Tap "Send records request"
+        3. ...
+  - type: input
+    id: version
+    attributes:
+      label: Brokercut version
+      description: Settings → About shows it, e.g. "1.0.0 (build 1)".
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Phone
+      options: [Android, iPhone]
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Phone model and OS version
+      placeholder: Pixel 8, Android 16

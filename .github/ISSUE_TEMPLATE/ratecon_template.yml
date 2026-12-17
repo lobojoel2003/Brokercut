@@ -1,0 +1,37 @@
+name: Rate confirmation misread
+description: The scanner got a broker's rate confirmation wrong.
+labels: [scanner, template]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A broker layout template can teach the scanner a broker's format. See [docs/TEMPLATES.md](https://github.com/lobojoel2003/Brokercut/blob/main/docs/TEMPLATES.md).
+
+        **Redact before posting:** replace the carrier's name, MC/DOT numbers, people, phone numbers, addresses and every dollar amount with made-up values. Keep the labels and layout exactly as printed.
+  - type: input
+    id: broker
+    attributes:
+      label: Broker
+      description: The broker's name as printed on the rate confirmation.
+    validations:
+      required: true
+  - type: checkboxes
+    id: fields
+    attributes:
+      label: Which fields were wrong or missing?
+      options:
+        - label: Broker name, MC number or email
+        - label: Load number
+        - label: Pickup or delivery city/state
+        - label: Dates
+        - label: Linehaul or total
+        - label: Extras (fuel, detention, lumper...)
+        - label: Miles, weight, equipment or commodity
+  - type: textarea
+    id: text
+    attributes:
+      label: Redacted text of the rate confirmation
+      description: Open the load, expand "Scanned text", copy it, and redact it.
+      render: text
+    validations:
+      required: true
