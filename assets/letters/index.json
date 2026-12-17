@@ -1,0 +1,8 @@
+{
+  "comment": "Every template file shipped with the app. Add a new file for each new version; never edit a released version in place.",
+  "templates": [
+    "records-request.v1.0.0.txt",
+    "records-follow-up.v1.0.0.txt",
+    "waiver-reply.v1.0.0.txt"
+  ]
+}

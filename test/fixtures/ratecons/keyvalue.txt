@@ -1,0 +1,35 @@
+QUILLFEATHER LOGISTICS LLC
+1450 Commerce Pkwy, Suite 200, Columbus, OH 43215
+Phone: (614) 555-0142   MC# 004512
+CARRIER RATE CONFIRMATION
+Load #: QF-778201          Date: 12/14/2026
+Booked By: Jordan Ellis    Email: jordan.ellis@quillfeather.example
+
+Carrier: Lone Pine Trucking LLC   MC# 000123
+Carrier Email: sam@lonepine.example
+
+PICKUP
+Shipper: Peachtree Foods DC
+2200 Industrial Blvd
+Atlanta, GA 30318
+Date: 12/15/2026 08:00
+
+DELIVERY
+Consignee: Lone Star Grocers
+900 Distribution Way
+Dallas, TX 75212
+Date: 12/16/2026 14:00
+
+Equipment: 53' Dry Van     Weight: 41,500 lbs
+Commodity: Canned goods
+Miles: 781
+
+RATE DETAILS
+Line Haul                  $1,950.00
+Fuel Surcharge             $250.00
+Detention: $50/hr after 2 hrs free
+Total Carrier Pay          $2,200.00
+
+Terms and Conditions
+Carrier agrees to deliver on time. Late delivery to Houston, TX may be fined $250.00.
+Send invoices and PODs to ap@quillfeather.example

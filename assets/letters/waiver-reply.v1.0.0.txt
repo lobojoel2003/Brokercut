@@ -1,0 +1,25 @@
+---
+id: waiver-reply
+version: 1.0.0
+title: Reply when a broker cites a waiver
+purpose: Sent when the broker says the carrier signed away the right to review records.
+basis: 49 CFR 371.3(c)
+updated: 2026-12-17
+subject: Re: records request for {{#load.reference}}load {{load.reference}}, {{/load.reference}}{{load.origin}} to {{load.destination}}
+changes: First release. Asks for the clause and the signed agreement without making legal claims about whether the waiver is enforceable.
+---
+Hello{{#broker.contact}} {{broker.contact}}{{/broker.contact}},
+
+Thank you for getting back to me about load {{load.reference}}{{^load.reference}}(no reference number){{/load.reference}}. I understand {{broker.name}}'s position is that our agreement waives our right to review the record of this transaction.
+
+Could you point me to the specific clause, and send a copy of the signed agreement it appears in? I'd like to review it.
+
+49 CFR 371.3(c) gives each party to a brokered transaction the right to review the broker's record of it, and FMCSA is currently considering changes to how brokers keep and share these records. In the meantime, I'd still ask that you share the record for this load. It would help us keep working together on clear terms.
+
+Thank you,
+
+{{carrier.contact}}
+{{carrier.company}}
+{{#carrier.mc}}MC {{carrier.mc}}{{/carrier.mc}}{{#carrier.mc}}{{#carrier.dot}} · {{/carrier.dot}}{{/carrier.mc}}{{#carrier.dot}}USDOT {{carrier.dot}}{{/carrier.dot}}
+{{#carrier.email}}{{carrier.email}}{{/carrier.email}}
+{{#carrier.phone}}{{carrier.phone}}{{/carrier.phone}}

@@ -1,0 +1,39 @@
+---
+id: records-request
+version: 1.0.0
+title: Request to review the brokerage record
+purpose: First request for the broker's record of one load.
+basis: 49 CFR 371.3
+updated: 2026-12-17
+subject: Records request under 49 CFR 371.3: {{#load.reference}}load {{load.reference}}, {{/load.reference}}{{load.origin}} to {{load.destination}}
+changes: First release. Cites the right of review in 49 CFR 371.3(c), lists the record contents in 371.3(a), and asks for a reply within the five-business-day window in FMCSA's December 2026 supplemental proposal.
+---
+Hello{{#broker.contact}} {{broker.contact}}{{/broker.contact}},
+
+{{carrier.company}}{{#carrier.mc}} (MC {{carrier.mc}}){{/carrier.mc}} hauled the load below for {{broker.name}}{{#broker.mc}} (MC {{broker.mc}}){{/broker.mc}}. As a party to this brokered transaction, we would like to review your record of it, as 49 CFR 371.3(c) provides.
+
+Load: {{load.reference}}{{^load.reference}}(no reference number){{/load.reference}}
+Lane: {{load.origin}} to {{load.destination}}
+{{#load.pickup}}Pickup: {{load.pickup}}
+{{/load.pickup}}{{#load.delivery}}Delivery: {{load.delivery}}
+{{/load.delivery}}Carrier pay: {{load.carrierPay}}
+
+Under 49 CFR 371.3(a), the record shows:
+1. The name and address of the consignor
+2. The name, address and registration number of the originating motor carrier
+3. The bill of lading or freight bill number
+4. The compensation you received for the brokerage service, and the name of the payer
+5. Any non-brokerage service performed for this shipment, the compensation received for it, and the name of the payer
+6. Any freight charges you collected, and the date you paid the carrier
+
+A copy by email, as a PDF or spreadsheet, is perfect. We would appreciate it by {{request.due}}, which is {{request.days}} business days from today and matches the timeline FMCSA has proposed for these disclosures.
+
+Thank you for your help. If anything about this request is unclear, just reply to this email{{#carrier.phone}} or call {{carrier.phone}}{{/carrier.phone}}.
+
+Best regards,
+
+{{carrier.contact}}
+{{carrier.company}}
+{{#carrier.mc}}MC {{carrier.mc}}{{/carrier.mc}}{{#carrier.mc}}{{#carrier.dot}} · {{/carrier.dot}}{{/carrier.mc}}{{#carrier.dot}}USDOT {{carrier.dot}}{{/carrier.dot}}
+{{#carrier.email}}{{carrier.email}}{{/carrier.email}}
+{{#carrier.phone}}{{carrier.phone}}{{/carrier.phone}}

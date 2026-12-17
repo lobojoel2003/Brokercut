@@ -1,0 +1,7 @@
+ACME EXAMPLE BROKERAGE - LOAD TENDER
+Tender #: AX-55012
+Haul Pay ........ 1,480.00
+Stop-off ........ 75.00
+Settlement Total ........ 1,555.00
+Origin: Joliet, IL 60436 on 2027-02-03
+Destination: Kansas City, MO 64120 on 2027-02-04

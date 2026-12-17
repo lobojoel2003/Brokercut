@@ -1,0 +1,23 @@
+---
+id: records-follow-up
+version: 1.0.0
+title: Follow-up on an unanswered request
+purpose: Sent after the requested date passes without the record.
+basis: 49 CFR 371.3(c)
+updated: 2026-12-17
+subject: Following up on my records request: {{#load.reference}}load {{load.reference}}, {{/load.reference}}{{load.origin}} to {{load.destination}}
+changes: First release.
+---
+Hello{{#broker.contact}} {{broker.contact}}{{/broker.contact}},
+
+On {{request.sentOn}} I asked to review {{broker.name}}'s record of load {{load.reference}}{{^load.reference}}(no reference number){{/load.reference}}, {{load.origin}} to {{load.destination}}, under 49 CFR 371.3(c). I asked for it by {{request.originalDue}} and haven't received it yet.
+
+Could you send the record, or let me know when I can expect it? If you need anything from us to process the request, tell me and I'll send it right away.
+
+Thank you,
+
+{{carrier.contact}}
+{{carrier.company}}
+{{#carrier.mc}}MC {{carrier.mc}}{{/carrier.mc}}{{#carrier.mc}}{{#carrier.dot}} · {{/carrier.dot}}{{/carrier.mc}}{{#carrier.dot}}USDOT {{carrier.dot}}{{/carrier.dot}}
+{{#carrier.email}}{{carrier.email}}{{/carrier.email}}
+{{#carrier.phone}}{{carrier.phone}}{{/carrier.phone}}

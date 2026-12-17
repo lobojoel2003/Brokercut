@@ -1,0 +1,15 @@
+RATE AND LOAD CONFIRMATION
+Broker: Sandhill Cargo Partners, Inc.   MC#: 009034
+Contact: Alex Moreno  (512) 555-0199  alex@sandhillcargo.example
+Load ID: 5531207   Pro #: 88-1123
+Pick Up: Laredo, TX 78045   Jan 12, 2027
+Drop 1: Dallas, TX 75201   Jan 13, 2027
+Drop 2: Chicago, IL 60632   Jan 14, 2027
+Equipment: Flatbed   Tarps required
+Agreed Rate: $3,400.00 (all in)
+Tarp: $100.00
+Loaded Miles: 1,365
+Weight: 44,000 lbs
+Terms and Conditions
+1. Carrier shall deliver all freight. Claims are handled in Memphis, TN 38103.
+2. Detention $40 per hour after two hours.

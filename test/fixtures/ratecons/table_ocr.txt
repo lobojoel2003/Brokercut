@@ -1,0 +1,25 @@
+Bramblewood Freight Co.
+RATE CONFIRMATION
+Order Number
+MF2291044
+Carrier
+Lone Pine Trucking LLC
+MC 000123
+Broker MC 007781
+Stop 1 Pick
+Lodi Cold Storage
+1200 E Pine St
+LODI, CA 95240
+01/04/2027 06:00 - 10:00
+Stop 2 Drop
+Desert Fresh Market
+4400 W Buckeye Rd
+PHOENIX, AZ 85043
+01/05/2027 08:00
+Reefer 53' -10F continuous
+Description  Qty  Rate  Amount
+Linehaul  1  1,650.00  1,650.00
+Fuel  1  210.00  210.00
+Lumper  1  150.00  150.00
+Total  2,010.00
+Questions? loads@bramblewood.example

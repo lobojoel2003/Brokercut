@@ -1,0 +1,46 @@
+name: brokercut
+description: "Broker pay transparency for owner-operators: log loads, request broker records under 49 CFR 371.3 and see what the broker kept."
+publish_to: 'none'
+homepage: https://github.com/lobojoel2003/Brokercut
+repository: https://github.com/lobojoel2003/Brokercut
+issue_tracker: https://github.com/lobojoel2003/Brokercut/issues
+
+# Semantic version + build number. The build number becomes the Android
+# versionCode and iOS CFBundleVersion and must increase with every release.
+# Bump both with tool/bump_version.sh; see RELEASING.md.
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.3
+  flutter: 3.50.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.14.0
+  provider: ^6.1.6
+  sqflite: ^2.4.7
+  path: ^1.9.1
+  path_provider: ^2.1.6
+  intl: ^0.20.3
+  google_mlkit_text_recognition: ^1.0.3
+  image_picker: ^1.2.4
+  file_picker: ^13.6.3
+  pdfrx: ^3.7.0
+  url_launcher: ^6.3.3
+  share_plus: ^13.3.1
+  package_info_plus: ^10.2.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  sqflite_common_ffi: ^2.4.8
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/letters/
+    - assets/ratecon_templates/
+    - assets/branding/

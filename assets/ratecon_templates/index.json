@@ -1,0 +1,6 @@
+{
+  "comment": "Rate confirmation layout templates bundled with the app. generic.json must stay; add one file per broker layout. See docs/TEMPLATES.md.",
+  "templates": [
+    "generic.json"
+  ]
+}

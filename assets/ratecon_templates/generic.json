@@ -1,0 +1,52 @@
+{
+  "id": "generic",
+  "name": "Generic rate confirmation",
+  "version": "1.0.0",
+  "comment": "Label wording shared by most rate confirmations. Always applied; broker templates add to it.",
+  "labels": {
+    "reference": [
+      "load #", "load#", "load number", "load no", "load id", "load confirmation #",
+      "order #", "order number", "order no", "pro #", "pro number",
+      "confirmation #", "confirmation number", "conf #", "shipment #",
+      "shipment id", "shipment number", "reference #", "ref #", "reference number",
+      "trip #", "tender #", "booking #", "bol #"
+    ],
+    "linehaul": [
+      "line haul", "linehaul", "line-haul", "flat rate", "base rate",
+      "freight charge", "freight charges", "freight rate", "carrier rate", "rate"
+    ],
+    "total": [
+      "total carrier pay", "total carrier rate", "total pay", "total rate",
+      "total amount", "total charges", "total due", "carrier total",
+      "agreed rate", "agreed amount", "grand total", "total"
+    ],
+    "origin": [
+      "pick up", "pickup", "pick-up", "shipper", "origin", "load at", "ship from",
+      "stop 1", "pu 1", "pu1", "pick"
+    ],
+    "destination": [
+      "delivery", "deliver to", "consignee", "destination", "drop off", "drop",
+      "receiver", "unload at", "ship to", "so 1", "so1", "final stop"
+    ],
+    "miles": ["loaded miles", "total miles", "miles", "mileage", "distance"],
+    "weight": ["weight", "total weight", "gross weight", "wt"],
+    "equipment": ["equipment type", "equipment", "trailer type", "trailer", "truck type", "mode"],
+    "commodity": ["commodity", "description of goods", "product", "goods"],
+    "brokerName": ["broker", "brokered by", "broker name", "bill to"],
+    "brokerContact": [
+      "booked by", "carrier rep", "carrier sales", "broker rep", "account manager",
+      "dispatcher", "agent", "contact", "rep"
+    ],
+    "terms": ["terms and conditions", "terms & conditions", "carrier agrees", "the carrier shall"]
+  },
+  "extras": {
+    "fuel": ["fuel surcharge", "fuel sur", "fsc", "fuel"],
+    "detention": ["detention"],
+    "lumper": ["lumper", "unloading fee", "unload fee"],
+    "layover": ["layover"],
+    "stopOff": ["stop off", "stop-off", "extra stop", "additional stop", "stop charge"],
+    "tonu": ["tonu", "truck order not used"],
+    "driverAssist": ["driver assist", "driver load", "driver unload", "handling"],
+    "tarp": ["tarp"]
+  }
+}

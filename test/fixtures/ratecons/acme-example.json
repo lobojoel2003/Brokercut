@@ -1,0 +1,11 @@
+{
+  "id": "acme-example",
+  "name": "Acme Example Brokerage (test fixture)",
+  "version": "1.0.0",
+  "match": ["acme example brokerage"],
+  "broker": {"name": "Acme Example Brokerage", "mc": "000999", "email": "tenders@acme.example"},
+  "labels": {
+    "linehaul": ["haul pay"],
+    "total": ["settlement total"]
+  }
+}
