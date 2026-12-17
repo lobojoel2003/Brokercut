@@ -8,6 +8,13 @@ the Android `versionCode` and the iOS `CFBundleVersion`.
 
 ## [Unreleased]
 
+### Added
+
+- `tool/setup_android_signing.sh` creates the Android release key on your own
+  computer, stores it as GitHub Actions secrets and can re-sign a release.
+- Release notes list the Android signing certificate's SHA-256 fingerprint,
+  and the release workflow verifies every APK signature.
+
 ## [1.0.0] - 2026-12-17
 
 The first release.

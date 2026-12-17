@@ -118,6 +118,18 @@ jobs:
           echo "${{ steps.signing.outputs.signed }}" > dist/android-signed.txt
           ls -la dist
 
+      - name: Verify APK signatures
+        run: |
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)"
+          for apk in dist/*.apk; do
+            "$apksigner" verify "$apk"
+          done
+          cert="$("$apksigner" verify --print-certs "dist/brokercut-$VERSION-android-universal.apk" \
+            | awk -F': ' '/certificate SHA-256 digest/ { print $2; exit }')"
+          echo "Signing certificate SHA-256: $cert"
+          echo "$cert" > dist/android-cert.txt
+          echo "### Android signing certificate SHA-256: \`$cert\`" >> "$GITHUB_STEP_SUMMARY"
+
       - uses: actions/upload-artifact@v7
         with:
           name: release-android
@@ -184,7 +196,8 @@ jobs:
       - name: Write checksums and release notes
         run: |
           signed="$(cat dist/android-signed.txt)"
-          rm dist/android-signed.txt
+          cert="$(cat dist/android-cert.txt)"
+          rm dist/android-signed.txt dist/android-cert.txt
           (cd dist && sha256sum -- * > SHA256SUMS.txt && cat SHA256SUMS.txt)
           {
             tool/ci/release_notes.sh "$VERSION"
@@ -202,6 +215,11 @@ jobs:
             echo "| \`brokercut-$VERSION-android.aab\` | Google Play upload |"
             echo "| \`brokercut-$VERSION-ios-unsigned.ipa\` | iPhone, after signing it yourself (see the README) |"
             echo "| \`SHA256SUMS.txt\` | Checksums for every file |"
+            if [ "$signed" = "true" ]; then
+              echo
+              echo "Android packages are signed with the Brokercut release key, certificate SHA-256:"
+              echo "\`$cert\`"
+            fi
             if [ "$signed" != "true" ]; then
               echo
               echo "> [!NOTE]"
