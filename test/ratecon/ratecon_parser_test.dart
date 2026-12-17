@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:brokercut/src/data/models.dart';
 import 'package:brokercut/src/ratecon/ratecon_parser.dart';
@@ -112,5 +113,36 @@ void main() {
   test('empty or junk text yields nothing', () {
     expect(parser.parse('').isEmpty, isTrue);
     expect(parser.parse('lorem ipsum dolor sit amet').isEmpty, isTrue);
+  });
+
+  test('never throws on scrambled or noisy OCR output', () {
+    final rng = Random(371);
+    final lines = [
+      for (final f in ['keyvalue.txt', 'table_ocr.txt', 'multistop.txt', 'template_broker.txt'])
+        ..._fixture(f).split('\n'),
+    ];
+    const noise = r'$#:,./-()|@ 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+    for (var i = 0; i < 300; i++) {
+      final buffer = StringBuffer();
+      for (var j = 0; j < rng.nextInt(40); j++) {
+        if (rng.nextBool()) {
+          buffer.writeln(lines[rng.nextInt(lines.length)]);
+        } else {
+          buffer.writeln(
+            String.fromCharCodes(
+              List.generate(rng.nextInt(60), (_) => noise.codeUnitAt(rng.nextInt(noise.length))),
+            ),
+          );
+        }
+      }
+      final r = parser.parse(buffer.toString(), carrier: carrier);
+      // Whatever was found must be internally sane.
+      if (r.miles != null) expect(r.miles, inInclusiveRange(10, 6000));
+      if (r.weightLbs != null) expect(r.weightLbs, inInclusiveRange(100, 200000));
+      if (r.originState != null) expect(r.originState, matches(RegExp(r'^[A-Z]{2}$')));
+      for (final e in r.extras) {
+        expect(e.amount, greaterThan(0));
+      }
+    }
   });
 }

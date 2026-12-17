@@ -3,10 +3,11 @@
     <!-- Brokercut keeps everything on the phone: no internet permission is
          requested, and Android cloud backup is off so the database is not
          copied to anyone's cloud. Use Settings > Export a backup instead.
-         Libraries may declare network permissions; strip them so nothing
-         can be sent. (Debug builds add INTERNET back for the Flutter tools.) -->
+         Libraries may declare INTERNET; strip it so nothing can be sent.
+         ACCESS_NETWORK_STATE stays: it only reports whether a network is up,
+         and ML Kit's background jobs need it on Android 14+.
+         (Debug builds add INTERNET back for the Flutter tools.) -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
     <application
         android:label="Brokercut"
         android:name="${applicationName}"

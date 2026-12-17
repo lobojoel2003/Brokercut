@@ -38,7 +38,7 @@ The first release.
 - **Broker scorecard.** A to F grades for how brokers handle records
   requests: who answers on time, who stalls and who asks for a waiver.
 - **Your data, your phone.** Local SQLite storage, no account, no analytics.
-  Android release builds carry no network permission at all and opt out of
+  Android release builds carry no internet permission at all and opt out of
   cloud backup. JSON backup and restore, CSV export and erase-all.
 - Sample data for exploring the app, light and dark themes, and a welcome
   screen that sets up the carrier profile used to sign letters.
