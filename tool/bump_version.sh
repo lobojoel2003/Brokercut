@@ -34,6 +34,7 @@ if ! grep -q "^## \[$next\]" CHANGELOG.md; then
     { print }
   ' CHANGELOG.md > CHANGELOG.md.tmp && mv CHANGELOG.md.tmp CHANGELOG.md
   printf '[%s]: https://github.com/lobojoel2003/Brokercut/releases/tag/v%s\n' "$next" "$next" >> CHANGELOG.md
+  sed -i.bak -E "s#^(\[Unreleased\]: .*/compare/)v.*(\.\.\.HEAD)#\1v${next}\2#" CHANGELOG.md && rm CHANGELOG.md.bak
 fi
 
 echo "Version: $full -> ${next}+${next_build}"
