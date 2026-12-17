@@ -1,0 +1,128 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+    tags-ignore: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Format, analyze and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: pubspec.yaml
+          cache: true
+
+      - name: Install packages
+        run: flutter pub get
+
+      - name: Check formatting
+        run: tool/ci/run_logged.sh "dart format" dart format --output=none --set-exit-if-changed .
+
+      - name: Analyze
+        run: tool/ci/run_logged.sh "flutter analyze" flutter analyze --fatal-infos --fatal-warnings
+
+      - name: Test
+        run: tool/ci/run_logged.sh "flutter test" flutter test --coverage
+
+      - name: Check the version scheme
+        run: |
+          version="$(grep -E '^version: ' pubspec.yaml | cut -d' ' -f2)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?\+[0-9]+$ ]] \
+            || { echo "::error title=Bad version::pubspec.yaml version '$version' must look like 1.2.3+45"; exit 1; }
+          echo "Version $version"
+
+      - name: Coverage summary
+        if: always()
+        run: |
+          if [ -f coverage/lcov.info ]; then
+            hit=$(grep -h '^LH:' coverage/lcov.info | cut -d: -f2 | paste -sd+ | bc)
+            found=$(grep -h '^LF:' coverage/lcov.info | cut -d: -f2 | paste -sd+ | bc)
+            pct=$(awk -v h="$hit" -v f="$found" 'BEGIN { printf "%.1f", (f ? 100 * h / f : 0) }')
+            echo "### Test coverage: ${pct}% (${hit}/${found} lines)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage
+          path: coverage/lcov.info
+          if-no-files-found: ignore
+          retention-days: 14
+
+  android:
+    name: Android build
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: pubspec.yaml
+          cache: true
+
+      - name: Build release APK
+        run: tool/ci/run_logged.sh "Android build" flutter build apk --release
+
+      - name: Check that the app has no network access
+        run: tool/ci/check_no_network.sh build/app/outputs/flutter-apk/app-release.apk
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: brokercut-android-ci
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14
+
+  ios:
+    name: iOS build (unsigned)
+    needs: check
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: pubspec.yaml
+          cache: true
+
+      - name: Fetch the ML Kit text model
+        run: ios/download_mlkit_bundles.sh
+
+      - name: Build for iOS without signing
+        run: tool/ci/run_logged.sh "iOS build" flutter build ios --release --no-codesign
+
+      - name: Package unsigned IPA
+        run: tool/ci/package_ipa.sh build/brokercut-ios-unsigned.ipa
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: brokercut-ios-ci
+          path: build/brokercut-ios-unsigned.ipa
+          retention-days: 14

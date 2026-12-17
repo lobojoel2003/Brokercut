@@ -1,0 +1,221 @@
+name: Release
+
+# Push a tag like v1.2.0 (matching `version:` in pubspec.yaml and a section in
+# CHANGELOG.md) to build signed Android packages and an unsigned iOS IPA and
+# publish them as a GitHub release. See RELEASING.md.
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to (re)build, e.g. v1.0.0
+        required: true
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  verify:
+    name: Verify version and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      build: ${{ steps.version.outputs.build }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Check tag, pubspec and changelog agree
+        id: version
+        run: tool/ci/check_version.sh "$TAG" | tee -a "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: pubspec.yaml
+          cache: true
+
+      - run: flutter pub get
+      - run: tool/ci/run_logged.sh "flutter analyze" flutter analyze --fatal-infos --fatal-warnings
+      - run: tool/ci/run_logged.sh "flutter test" flutter test
+
+  android:
+    name: Android packages
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: pubspec.yaml
+          cache: true
+
+      - name: Set up the release signing key
+        id: signing
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+            {
+              echo "storeFile=$RUNNER_TEMP/release.jks"
+              echo "storePassword=$ANDROID_KEYSTORE_PASSWORD"
+              echo "keyAlias=$ANDROID_KEY_ALIAS"
+              echo "keyPassword=${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}"
+            } > android/key.properties
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "Signing with the release key."
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Debug-signed build::ANDROID_KEYSTORE_BASE64 is not set, so the APKs are signed with a throwaway debug key. See RELEASING.md."
+          fi
+
+      - name: Build per-ABI APKs
+        run: tool/ci/run_logged.sh "Split APK build" flutter build apk --release --split-per-abi
+
+      - name: Build universal APK
+        run: tool/ci/run_logged.sh "Universal APK build" flutter build apk --release
+
+      - name: Build app bundle
+        run: tool/ci/run_logged.sh "App bundle build" flutter build appbundle --release
+
+      - name: Check that the app has no network access
+        run: tool/ci/check_no_network.sh build/app/outputs/flutter-apk/*.apk
+
+      - name: Collect packages
+        run: |
+          mkdir -p dist
+          apk=build/app/outputs/flutter-apk
+          cp "$apk/app-release.apk"             "dist/brokercut-$VERSION-android-universal.apk"
+          cp "$apk/app-arm64-v8a-release.apk"   "dist/brokercut-$VERSION-android-arm64-v8a.apk"
+          cp "$apk/app-armeabi-v7a-release.apk" "dist/brokercut-$VERSION-android-armeabi-v7a.apk"
+          cp "$apk/app-x86_64-release.apk"      "dist/brokercut-$VERSION-android-x86_64.apk"
+          cp build/app/outputs/bundle/release/app-release.aab "dist/brokercut-$VERSION-android.aab"
+          echo "${{ steps.signing.outputs.signed }}" > dist/android-signed.txt
+          ls -la dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-android
+          path: dist/
+          retention-days: 7
+
+  ios:
+    name: iOS package (unsigned)
+    needs: verify
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: pubspec.yaml
+          cache: true
+
+      - name: Fetch the ML Kit text model
+        run: ios/download_mlkit_bundles.sh
+
+      - name: Build for iOS without signing
+        run: tool/ci/run_logged.sh "iOS build" flutter build ios --release --no-codesign
+
+      - name: Package unsigned IPA
+        run: tool/ci/package_ipa.sh "dist/brokercut-$VERSION-ios-unsigned.ipa"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-ios
+          path: dist/
+          retention-days: 7
+
+  publish:
+    name: Publish GitHub release
+    needs: [verify, android, ios]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
+      BUILD: ${{ needs.verify.outputs.build }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
+
+      - name: Write checksums and release notes
+        run: |
+          signed="$(cat dist/android-signed.txt)"
+          rm dist/android-signed.txt
+          (cd dist && sha256sum -- * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          {
+            tool/ci/release_notes.sh "$VERSION"
+            echo
+            echo "---"
+            echo
+            echo "**Version $VERSION, build $BUILD.** Built from \`$(git rev-parse --short HEAD)\` with Flutter $(grep -E '^  flutter: ' pubspec.yaml | awk '{print $2}')."
+            echo
+            echo "| Download | For |"
+            echo "| --- | --- |"
+            echo "| \`brokercut-$VERSION-android-arm64-v8a.apk\` | Most Android phones from 2017 on |"
+            echo "| \`brokercut-$VERSION-android-armeabi-v7a.apk\` | Older 32-bit Android phones |"
+            echo "| \`brokercut-$VERSION-android-universal.apk\` | Any Android phone (larger download) |"
+            echo "| \`brokercut-$VERSION-android-x86_64.apk\` | Emulators and Chromebooks |"
+            echo "| \`brokercut-$VERSION-android.aab\` | Google Play upload |"
+            echo "| \`brokercut-$VERSION-ios-unsigned.ipa\` | iPhone, after signing it yourself (see the README) |"
+            echo "| \`SHA256SUMS.txt\` | Checksums for every file |"
+            if [ "$signed" != "true" ]; then
+              echo
+              echo "> [!NOTE]"
+              echo "> These Android packages are signed with a temporary debug key because no release key is configured yet. Uninstall any earlier build before installing, and expect to reinstall once a release key is added."
+            fi
+          } > release-notes.md
+          cat release-notes.md
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ env.TAG }}
+          name: Brokercut ${{ env.VERSION }}
+          body_path: release-notes.md
+          prerelease: ${{ needs.verify.outputs.prerelease == 'true' }}
+          make_latest: ${{ needs.verify.outputs.prerelease != 'true' }}
+          fail_on_unmatched_files: true
+          files: dist/*
