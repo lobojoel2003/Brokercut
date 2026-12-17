@@ -1,0 +1,13 @@
+# App icons, generated from assets/icon/ with:
+#   dart run flutter_launcher_icons
+# The source artwork is drawn by tool/branding/make_logo.py.
+flutter_launcher_icons:
+  android: "ic_launcher"
+  ios: true
+  image_path: "assets/icon/icon.png"
+  remove_alpha_ios: true
+  background_color_ios: "#15171C"
+  adaptive_icon_background: "#15171C"
+  adaptive_icon_foreground: "assets/icon/icon-foreground.png"
+  adaptive_icon_monochrome: "assets/icon/icon-monochrome.png"
+  min_sdk_android: 24

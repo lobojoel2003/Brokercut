@@ -1,4 +1,4 @@
-package dev.brokercut.brokercut
+package io.github.lobojoel2003.brokercut
 
 import io.flutter.embedding.android.FlutterActivity
 

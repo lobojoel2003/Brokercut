@@ -1,1 +1,5 @@
 #include "Generated.xcconfig"
+
+// Google ML Kit (text recognition) ships Objective-C categories that must be
+// force-loaded.
+OTHER_LDFLAGS = $(inherited) -ObjC
